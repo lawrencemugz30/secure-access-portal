@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureAccess | Profile - Enterprise Identity Protection</title>
+  <meta name="description" content="Manage your SecureAccess profile and security credentials.">
+  <meta name="keywords" content="Security, Profile, Identity, 2FA, Credentials">
+  <link rel="icon" type="image/png" href="https://ui-avatars.com/api/?name=SA&background=6366f1&color=fff&rounded=true&size=32">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
+    
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="nav-links" id="nav-links">
+      <div class="mobile-user-header">
+        <div class="mobile-user-avatar">
+          <i class="fa-solid fa-user-pen"></i>
+        </div>
+        <div>
+          <div class="mobile-user-name" id="menu-user-name">Loading...</div>
+          <div class="mobile-user-role">Account Settings</div>
+        </div>
+      </div>
+
+      <div class="mobile-nav-items">
+        <a href="javascript:void(0)" onclick="goBackToDashboard()"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+        <a href="index.html"><i class="fa-solid fa-house"></i> Home Page</a>
+      </div>
+
+      <div class="mobile-nav-footer">
+        <div class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          <i class="fa-solid fa-moon"></i> Theme
+        </div>
+        <a href="javascript:void(0)" onclick="logout()" class="mobile-logout-btn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="glass-card">
+      <h2 class="mb-1 text-center">Edit Profile</h2>
+      <p class="mb-4 text-center" style="color: var(--text-secondary); font-size: 0.9rem;">Keep your information up to date.</p>
+
+      <div id="alert-container"></div>
+
+      <form id="profile-form">
+        <div class="form-section-label">Avatar & Identity</div>
+        <div class="form-group">
+          <label style="text-align: center; margin-bottom: 0.5rem; font-size: 0.8rem;">Click to Change Avatar</label>
+          <div class="avatar-grid" id="avatar-selection-grid">
+            <img src="pic/leon.jpg" class="avatar-option" data-url="pic/leon.jpg" alt="Leon">
+            <img src="pic/chris.jpg" class="avatar-option" data-url="pic/chris.jpg" alt="Chris">
+            <img src="pic/wesker.jpg" class="avatar-option" data-url="pic/wesker.jpg" alt="Wesker">
+            <img src="pic/jill.jpg" class="avatar-option" data-url="pic/jill.jpg" alt="Jill">
+            <img src="pic/claire.jpg" class="avatar-option" data-url="pic/claire.jpg" alt="Claire">
+            <img src="pic/ada.jpg" class="avatar-option" data-url="pic/ada.jpg" alt="Ada">
+          </div>
+          <input type="hidden" id="edit-avatar" value="">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>First Name</label>
+            <input type="text" id="edit-firstname" autocomplete="off">
+          </div>
+          <div class="form-group flex-1">
+            <label>Last Name</label>
+            <input type="text" id="edit-lastname" autocomplete="off">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Contact Number</label>
+            <input type="tel" id="edit-number" autocomplete="off">
+          </div>
+          <div class="form-group flex-1">
+             <label>Username</label>
+             <input type="text" id="edit-username" disabled style="opacity: 0.7; cursor: not-allowed;" title="You cannot change your username">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="edit-address" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label>Gmail Address</label>
+          <input type="email" id="edit-gmail" autocomplete="off">
+        </div>
+
+        <div class="form-section-label mt-4">Security Credentials</div>
+        
+        <div class="form-group">
+          <label>Change Password (Leave blank to keep current)</label>
+          <div class="password-field-container">
+            <input type="password" id="edit-password" placeholder="New Password" autocomplete="new-password">
+            <i class="fa-solid fa-eye password-toggle" data-target="edit-password"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <div class="password-field-container">
+            <input type="password" id="edit-confirm-password" placeholder="Confirm New Password" autocomplete="new-password">
+            <i class="fa-solid fa-eye password-toggle" data-target="edit-confirm-password"></i>
+          </div>
+          <div id="edit-match-msg" class="match-text"></div>
+        </div>
+
+        <div class="form-group">
+          <label>2FA Recovery Question</label>
+          <select id="edit-tfa-q">
+            <option value="What is your favorite color?">What is your favorite color?</option>
+            <option value="What is your pet name?">What is your pet name?</option>
+            <option value="What city were you born in?">What city were you born in?</option>
+            <option value="What is your high school name?">What is your high school name?</option>
+            <option value="What was your first pet's name?">What was your first pet's name?</option>
+            <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>2FA Recovery Answer</label>
+          <input type="text" id="edit-tfa-a" placeholder="Security answer" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn mt-2">Save All Changes</button>
+      </form>
+
+      <!-- Gmail Update Verification Form (Hidden by default) -->
+      <form id="profile-verify-form" class="d-none">
+        <div class="text-center mb-4">
+          <i class="fa-solid fa-envelope-circle-check" style="font-size: 3rem; color: var(--primary-color);"></i>
+          <h3 class="mt-2">Verify New Gmail</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            We've sent a 4-digit code to:<br>
+            <strong id="verify-new-gmail-display" style="color: #fff;"></strong>
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label>Enter Verification Code</label>
+          <input type="text" id="profile-verify-otp" placeholder="0000" maxlength="4" style="text-align: center; letter-spacing: 8px; font-size: 1.5rem; font-weight: bold;" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn mb-2">Verify & Update Gmail</button>
+        <button type="button" onclick="cancelProfileUpdate()" class="btn btn-outline" style="border-color: rgba(255,255,255,0.1);">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureAccess | Login - Enterprise Identity Protection</title>
+  <meta name="description" content="Secure login portal to access your SecureAccess identity and dashboard.">
+  <meta name="keywords" content="Security, Identity, Access Control, 2FA, Authentication, Login">
+  <link rel="icon" type="image/png" href="https://ui-avatars.com/api/?name=SA&background=6366f1&color=fff&rounded=true&size=32">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
+    
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="nav-links" id="nav-links">
+      <div class="mobile-user-header">
+        <div class="mobile-user-avatar">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <div class="mobile-user-name">Welcome Guest</div>
+          <div class="mobile-user-role">SecureAccess Portal</div>
+        </div>
+      </div>
+
+      <div class="mobile-nav-items">
+        <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="register.html"><i class="fa-solid fa-user-plus"></i> Register</a>
+        <a href="login.html" id="login-nav" class="active"><i class="fa-solid fa-lock"></i> Secure Login</a>
+      </div>
+
+      <div class="mobile-nav-footer">
+        <div class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          <i class="fa-solid fa-moon"></i> Theme
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="glass-card">
+      <h2 class="mb-1">Account Login</h2>
+      <p class="mb-4" style="color: var(--text-secondary); font-size: 0.9rem;">Please enter your credentials to access the system.</p>
+
+      <div id="alert-container"></div>
+
+      <!-- Main Login Form -->
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" autocomplete="off" placeholder="Enter username">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-field-container">
+            <input type="password" id="password" autocomplete="new-password" placeholder="Enter password (min 8 chars)">
+            <i class="fa-solid fa-eye password-toggle" data-target="password"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Security Check</label>
+          <div class="captcha-box">
+            <div id="captcha-display" class="captcha-question">...</div>
+            <input type="number" id="captcha-input" class="captcha-input" placeholder="Result?" autocomplete="off">
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="btn-login">Login</button>
+        <div class="text-center mt-2">
+          <a href="javascript:void(0)" onclick="toggleRecovery(true)" style="font-size: 0.85rem; color: var(--primary-color); text-decoration: none;">Forgot Password?</a>
+        </div>
+      </form>
+
+      <!-- 2FA Form (Hidden initially) -->
+      <form id="tfa-form" class="d-none">
+        <div class="form-group">
+          <label>Two-Factor Authentication</label>
+          <p id="tfa-question" class="mb-2" style="font-weight: 500;"></p>
+          <input type="text" id="tfa-answer" placeholder="Your Answer" autocomplete="off">
+        </div>
+        <button type="submit" class="btn">Verify & Proceed</button>
+        <button type="button" class="btn btn-outline mt-2" onclick="cancel2FA()">Cancel</button>
+      </form>
+
+      <!-- Recovery Form Container -->
+      <div id="recovery-container" class="d-none">
+        <!-- Step 1: Email Entry -->
+        <form id="recovery-step-1">
+          <h3 class="section-title" style="font-size: 1.1rem;">Account Recovery</h3>
+          <div class="form-group">
+            <label>Enter your registered Gmail</label>
+            <input type="email" id="recovery-email" placeholder="example@gmail.com" required>
+          </div>
+          <button type="submit" class="btn" id="btn-send-otp">Send Verification Code</button>
+        </form>
+
+        <!-- Step 2: OTP Entry -->
+        <form id="recovery-step-2" class="d-none">
+          <h3 class="section-title" style="font-size: 1.1rem;">Verify Code</h3>
+          <p class="mb-2" style="font-size: 0.85rem; color: var(--text-secondary);">We sent a 4-digit code to your email.</p>
+          <div class="form-group">
+            <input type="text" id="recovery-otp-input" placeholder="Enter 4-digit code" maxlength="4" required>
+          </div>
+          <button type="submit" class="btn">Verify Code</button>
+        </form>
+
+        <!-- Step 3: New Password -->
+        <form id="recovery-step-3" class="d-none">
+          <h3 class="section-title" style="font-size: 1.1rem;">Set New Password</h3>
+          <div class="form-group">
+            <label>New Password</label>
+            <div class="password-field-container">
+              <input type="password" id="new-password-input" placeholder="At least 8 characters" required>
+              <i class="fa-solid fa-eye password-toggle" data-target="new-password-input"></i>
+            </div>
+          </div>
+          <button type="submit" class="btn">Reset Password</button>
+        </form>
+
+        <button type="button" class="btn btn-outline mt-2" onclick="toggleRecovery(false)">Back to Login</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

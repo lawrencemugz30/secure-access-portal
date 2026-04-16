@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureAccess | Home - Enterprise Identity Protection</title>
+  <meta name="description" content="SecureAccess - Next-generation secure access control and identity management portal.">
+  <meta name="keywords" content="Security, Identity, Access Control, 2FA, Authentication, Dashboard">
+  <link rel="icon" type="image/png" href="https://ui-avatars.com/api/?name=SA&background=6366f1&color=fff&rounded=true&size=32">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo animate-fade"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
+    
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="nav-links animate-fade" id="nav-links">
+      <div class="mobile-user-header">
+        <div class="mobile-user-avatar">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <div class="mobile-user-name">Welcome Guest</div>
+          <div class="mobile-user-role">SecureAccess Portal</div>
+        </div>
+      </div>
+
+      <div class="mobile-nav-items">
+        <a href="index.html" class="active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="register.html"><i class="fa-solid fa-user-plus"></i> Register</a>
+        <div class="nav-divider"></div>
+        <a href="login.html" id="login-nav" class="desktop-only"><i class="fa-solid fa-lock"></i> Login</a>
+      </div>
+
+      <div class="mobile-nav-footer">
+        <div class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          <i class="fa-solid fa-moon"></i> Theme
+        </div>
+      </div>
+
+      <!-- Desktop View Theme Toggle (Hidden on Mobile) -->
+      <div class="theme-toggle desktop-only" onclick="toggleTheme()" title="Toggle Dark/Light Mode" style="margin-left: 0.5rem;">
+        <i class="fa-solid fa-moon"></i>
+      </div>
+      <a href="login.html" class="btn-nav desktop-only">Secure Login</a>
+    </div>
+  </nav>
+
+  <header class="hero" style="background-image: url('pic/hero-bg.png');">
+    <div class="hero-content animate-slide">
+      <span class="badge badge-admin mb-1">Cybersecurity Solutions</span>
+      <h1 class="hero-title">Experience Uncompromising Security</h1>
+      <p class="hero-subtitle">
+        Join the next generation of identity management. SecureAccess provides military-grade protection for your most sensitive data.
+      </p>
+      <div class="flex-center" style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="register.html" class="btn" style="text-decoration: none;">Get Started Now</a>
+        <a href="login.html" class="btn btn-outline" style="text-decoration: none;">Explore Features</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="feature-section">
+    <div class="text-center mb-4 animate-fade">
+      <h2 style="font-size: 2.5rem; font-weight: 700;">Platform Highlights</h2>
+      <p style="color: var(--text-secondary);">Designed for the most demanding security requirements.</p>
+    </div>
+
+    <div class="feature-grid">
+      <!-- Feature 1 -->
+      <div class="feature-card animate-slide" style="animation-delay: 0.1s;">
+        <div class="feature-icon">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h3 class="mb-1">Military-Grade Security</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Advanced encryption and 2FA recovery mechanics ensure your account remains inaccessible to unauthorized parties.
+        </p>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-card animate-slide" style="animation-delay: 0.2s;">
+        <div class="feature-icon">
+          <i class="fa-solid fa-users-gear"></i>
+        </div>
+        <h3 class="mb-1">Role-Based Control</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Sophisticated administrative controls allow you to manage user roles, permissions, and sessions with ease.
+        </p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-card animate-slide" style="animation-delay: 0.3s;">
+        <div class="feature-icon">
+          <i class="fa-solid fa-file-shield"></i>
+        </div>
+        <h3 class="mb-1">Live Activity Auditing</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Monitor every login attempt and profile change in real-time with our comprehensive automated activity logs.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

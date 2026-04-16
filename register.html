@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureAccess | Register - Enterprise Identity Protection</title>
+  <meta name="description" content="Create a new SecureAccess account and secure your identity.">
+  <meta name="keywords" content="Security, Identity, Access Control, Registration, Account Creation">
+  <link rel="icon" type="image/png" href="https://ui-avatars.com/api/?name=SA&background=6366f1&color=fff&rounded=true&size=32">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
+    
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="nav-links" id="nav-links">
+      <div class="mobile-user-header">
+        <div class="mobile-user-avatar">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <div class="mobile-user-name">Welcome Guest</div>
+          <div class="mobile-user-role">SecureAccess Portal</div>
+        </div>
+      </div>
+
+      <div class="mobile-nav-items">
+        <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="register.html" class="active"><i class="fa-solid fa-user-plus"></i> Register</a>
+        <a href="login.html" id="login-nav"><i class="fa-solid fa-lock"></i> Secure Login</a>
+      </div>
+
+      <div class="mobile-nav-footer">
+        <div class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          <i class="fa-solid fa-moon"></i> Theme
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="glass-card large">
+      <h2 class="mb-1 text-center">Create an Account</h2>
+      <p class="mb-4 text-center" style="color: var(--text-secondary); font-size: 0.9rem;">Join the SecureAccess system.</p>
+
+      <div id="alert-container"></div>
+
+      <form id="register-form">
+        <div class="admin-grid">
+          <!-- Profile Details block -->
+          <div>
+            <h3 class="section-title" style="font-size:1rem;">Profile Details</h3>
+            
+            <div class="form-group">
+              <label for="reg-firstname">First Name</label>
+              <input type="text" id="reg-firstname" autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+              <label for="reg-lastname">Last Name</label>
+              <input type="text" id="reg-lastname" autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+              <label for="reg-number">Contact Number</label>
+              <input type="tel" id="reg-number" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label for="reg-address">Address</label>
+              <input type="text" id="reg-address" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label for="reg-gmail">Gmail Address</label>
+              <input type="email" id="reg-gmail" autocomplete="off" placeholder="example@gmail.com">
+            </div>
+          </div>
+          
+          <!-- Security Details block -->
+          <div>
+            <h3 class="section-title" style="font-size:1rem;">Security Details</h3>
+            
+            <div class="form-group">
+              <label for="reg-username">Username</label>
+              <input type="text" id="reg-username" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label>Password (Min 8 chars, 1 Upper, 1 Lower, 1 Num)</label>
+              <div class="password-field-container">
+                <input type="password" id="reg-password" autocomplete="new-password">
+                <i class="fa-solid fa-eye password-toggle" data-target="reg-password"></i>
+              </div>
+              <div class="strength-meter-container">
+                <div class="strength-meter-fill" id="strength-bar"></div>
+              </div>
+              <div class="strength-text">
+                <span id="strength-label">Too short</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <div class="password-field-container">
+                <input type="password" id="reg-confirm-password" autocomplete="new-password">
+                <i class="fa-solid fa-eye password-toggle" data-target="reg-confirm-password"></i>
+              </div>
+              <div id="reg-match-msg" class="match-text"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-tfa-q">Select 2FA Security Question</label>
+              <select id="reg-tfa-q">
+                <option value="" disabled selected>-- Select a Question --</option>
+                <option value="What is your favorite color?">What is your favorite color?</option>
+                <option value="What is your pet name?">What is your pet name?</option>
+                <option value="What city were you born in?">What city were you born in?</option>
+                <option value="What is your high school name?">What is your high school name?</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-tfa-a">Security Answer</label>
+              <input type="text" id="reg-tfa-a" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        
+        <div class="text-center mt-2">
+          <button type="submit" class="btn" style="max-width: 300px; margin: 0 auto;" id="btn-register-submit">Register Account</button>
+        </div>
+      </form>
+
+      <!-- Verification Form -->
+      <form id="register-verify-form" class="d-none" style="max-width: 400px; margin: 0 auto; text-align: center;">
+        <i class="fa-solid fa-envelope-circle-check mb-2" style="font-size: 3rem; color: var(--primary-color);"></i>
+        <h3 class="mb-1">Verify Your Email</h3>
+        <p class="mb-4" style="color: var(--text-secondary); font-size: 0.9rem;">
+          We've sent a 4-digit code to <strong id="verify-email-display" style="color:#fff;"></strong>. Enter it below to complete your registration.
+        </p>
+
+        <div class="form-group text-left">
+          <input type="text" id="reg-verify-otp" autocomplete="off" placeholder="0000" maxlength="4" style="text-align: center; font-size: 1.5rem; letter-spacing: 8px; font-weight: bold;">
+        </div>
+
+        <button type="submit" class="btn mb-2">Verify & Complete</button>
+        <button type="button" class="btn-outline" onclick="cancelRegistration()" style="width: 100%; border:none;">Wrong Email? Start Over</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

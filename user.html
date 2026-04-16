@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureAccess | Dashboard - Enterprise Identity Protection</title>
+  <meta name="description" content="SecureAccess User Dashboard.">
+  <meta name="keywords" content="Security, Dashboard, Access Control, Identity">
+  <link rel="icon" type="image/png" href="https://ui-avatars.com/api/?name=SA&background=6366f1&color=fff&rounded=true&size=32">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
+    
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="nav-links" id="nav-links">
+      <div class="mobile-user-header">
+        <div class="mobile-user-avatar">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <div>
+          <div class="mobile-user-name" id="menu-user-name">Loading...</div>
+          <div class="mobile-user-role">Standard User</div>
+        </div>
+      </div>
+
+      <div class="mobile-nav-items">
+        <a href="user.html" class="active"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="profile.html"><i class="fa-solid fa-user-circle"></i> Edit Profile</a>
+        <div class="nav-divider"></div> <!-- Desktop only divider -->
+        <a href="index.html" class="desktop-only"><i class="fa-solid fa-house"></i> Home</a>
+      </div>
+
+      <div class="mobile-nav-footer">
+        <div class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          <i class="fa-solid fa-moon"></i> Theme
+        </div>
+        <a href="javascript:void(0)" onclick="logout()" class="mobile-logout-btn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+
+      <!-- Desktop View Theme Toggle (Hidden on Mobile) -->
+      <div class="theme-toggle desktop-only" onclick="toggleTheme()" title="Toggle Dark/Light Mode" style="margin-left: 0.5rem;">
+        <i class="fa-solid fa-moon"></i>
+      </div>
+      <a href="javascript:void(0)" onclick="logout()" class="btn-danger-outline desktop-only" style="text-decoration: none; border-radius: 8px; margin-left: 0.5rem;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="glass-card large">
+      <div class="flex-between mb-4">
+        <h2 style="display: flex; align-items: center; gap: 1rem;">
+          <img src="#" id="user-display-avatar" class="dashboard-avatar d-none" alt="Avatar">
+          User Dashboard
+        </h2>
+        <span class="badge badge-user">User Role</span>
+      </div>
+
+      <div id="alert-container"></div>
+
+      <div class="admin-grid mb-4">
+        <div>
+          <div class="info-card">
+            <div class="info-label">Welcome Username</div>
+            <div class="info-value" id="profile-username">...</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Access Level</div>
+            <div class="info-value">Standard User privileges</div>
+          </div>
+        </div>
+        <div>
+          <h3 class="section-title" style="font-size: 1rem; border: none; margin-bottom: 0.5rem;">Extended Profile</h3>
+          <div class="info-card">
+            <div class="info-label">Name</div>
+            <div class="info-value" id="profile-name">Not provided</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Contact</div>
+            <div class="info-value" id="profile-contact">Not provided</div>
+          </div>
+        </div>
+      </div>
+      
+      <p class="mt-4" style="color: var(--text-secondary); font-size: 0.9rem;">
+        You have successfully authenticated via username/password and two-factor authentication.
+      </p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

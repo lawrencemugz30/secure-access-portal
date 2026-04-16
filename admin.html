@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureAccess | Admin - Enterprise Identity Protection</title>
+  <meta name="description" content="SecureAccess Administrator Dashboard for managing identities and monitoring logs.">
+  <meta name="keywords" content="Security, Admin, Dashboard, Management, Access Control">
+  <link rel="icon" type="image/png" href="https://ui-avatars.com/api/?name=SA&background=6366f1&color=fff&rounded=true&size=32">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
+    
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="nav-links" id="nav-links">
+      <div class="mobile-user-header">
+        <div class="mobile-user-avatar">
+          <i class="fa-solid fa-user-gear"></i>
+        </div>
+        <div>
+          <div class="mobile-user-name" id="menu-user-name">Loading...</div>
+          <div class="mobile-user-role">Administrator Access</div>
+        </div>
+      </div>
+
+      <div class="mobile-nav-items">
+        <a href="admin.html" class="active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="profile.html"><i class="fa-solid fa-user-circle"></i> Edit Profile</a>
+        <div class="nav-divider"></div> <!-- Desktop only divider -->
+        <a href="index.html" class="desktop-only"><i class="fa-solid fa-house"></i> Home</a>
+      </div>
+
+      <div class="mobile-nav-footer">
+        <div class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          <i class="fa-solid fa-moon"></i> Theme
+        </div>
+        <a href="javascript:void(0)" onclick="logout()" class="mobile-logout-btn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+
+      <!-- Desktop View Theme Toggle (Hidden on Mobile) -->
+      <div class="theme-toggle desktop-only" onclick="toggleTheme()" title="Toggle Dark/Light Mode" style="margin-left: 0.5rem;">
+        <i class="fa-solid fa-moon"></i>
+      </div>
+      <a href="javascript:void(0)" onclick="logout()" class="btn-danger-outline desktop-only" style="text-decoration: none; border-radius: 8px; margin-left: 0.5rem;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container" style="align-items: flex-start;">
+    <div class="glass-card large">
+      <div class="flex-between mb-4">
+        <h2 style="display: flex; align-items: center; gap: 1rem;">
+          <img src="#" id="user-display-avatar" class="dashboard-avatar d-none" alt="Avatar">
+          Admin Dashboard
+        </h2>
+        <span class="badge badge-admin">Admin Role</span>
+      </div>
+      
+      <div id="alert-container"></div>
+
+      <div class="admin-grid">
+        <!-- Add User Panel -->
+        <div class="glass-card-inner">
+          <h3 class="section-title"><i class="fa-solid fa-user-plus text-primary"></i> Create Account</h3>
+          <form id="add-user-form">
+            <div class="form-section-label">Account Identity</div>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label>Username</label>
+                <input type="text" id="new-username" placeholder="e.g. jsmith" autocomplete="off" required>
+              </div>
+              <div class="form-group flex-1">
+                <label>Role</label>
+                <select id="new-role">
+                  <option value="user">Standard User</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Password</label>
+              <div class="password-field-container">
+                <input type="password" id="new-password" placeholder="••••••••" autocomplete="new-password" required>
+                <i class="fa-solid fa-eye password-toggle" data-target="new-password"></i>
+              </div>
+            </div>
+
+            <div class="form-section-label mt-4">Security Recovery (2FA)</div>
+            <div class="form-group">
+              <label>Security Question</label>
+              <select id="new-tfa-q">
+                <option value="What is your favorite color?">What is your favorite color?</option>
+                <option value="What is your high school name?">What is your high school name?</option>
+                <option value="What city were you born in?">What city were you born in?</option>
+                <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+                <option value="What was your first pet's name?">What was your first pet's name?</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Security Answer</label>
+              <input type="text" id="new-tfa-a" placeholder="Your secret answer" required>
+            </div>
+
+            <button type="submit" class="btn mt-2">
+              <i class="fa-solid fa-circle-plus"></i> Create User Account
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Side: Tables -->
+        <div class="panels-container">
+          <!-- Search Bar -->
+          <div class="search-container animate-fade">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="admin-search" class="search-input" placeholder="Search by username, logs, or status..." oninput="handleAdminSearch(this.value)">
+          </div>
+
+          <!-- Analytics Chart -->
+          <div>
+            <h3 class="section-title">Login Authentication Trends</h3>
+            <div class="chart-container">
+              <canvas id="analyticsChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Administrators List -->
+          <div>
+            <h3 class="section-title"><i class="fa-solid fa-user-shield text-admin"></i> Administrators</h3>
+            <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+              <table id="admins-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Users List -->
+          <div>
+            <h3 class="section-title"><i class="fa-solid fa-user text-primary"></i> Standard Users</h3>
+            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+              <table id="users-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity Logs -->
+          <div>
+            <div class="flex-between" style="border-bottom: 1px solid var(--border-color); margin-bottom: 1rem; padding-bottom: 0.5rem;">
+               <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0;">Activity Logs</h3>
+               <button onclick="clearAllLogs()" class="btn-danger-outline" style="padding: 4px 8px; font-size: 0.75rem; border-radius: 4px;" title="Clear all logs">
+                 <i class="fa-solid fa-trash-can"></i> Clear All
+               </button>
+            </div>
+            <div class="table-responsive" id="logs-table-container" style="max-height: 300px; overflow-y: auto;">
+              <table id="logs-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Username</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+            <div id="log-history-footer" class="mt-2 text-center">
+               <button onclick="toggleViewAllLogs()" id="btn-toggle-logs" class="btn-outline" style="padding: 4px 12px; font-size: 0.8rem; width: auto; border-radius: 4px;">
+                 View All History
+               </button>
+            </div>
+          </div>
+
+        </div> <!-- panels container -->
+      </div> <!-- grid -->
+
+    </div>
+  </div>
+
+  <!-- User Profile Modal -->
+  <div class="modal-overlay" id="user-profile-modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeUserProfile()" style="position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(255,255,255,0.05); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: none; color: #fff; cursor: pointer; transition: all 0.3s ease; z-index: 10;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="modal-header" style="display: flex; align-items: center; gap: 1.5rem; text-align: left; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="modal-avatar-container" style="margin: 0; width: 65px; height: 65px; flex-shrink: 0; border: 2px solid var(--primary-color);">
+          <img id="modal-avatar" src="https://via.placeholder.com/150" alt="User Avatar">
+        </div>
+        <div style="flex: 1;">
+          <h3 style="font-size: 1.2rem; font-weight: 700; margin: 0; line-height: 1.2;"><span id="modal-username">Username</span></h3>
+          <p id="modal-fullname" style="font-size: 0.95rem; color: #fff; margin-top: 2px; font-weight: 500;">Loading Name...</p>
+        </div>
+      </div>
+      
+      <div>
+        <p class="info-label">Role</p>
+        <p class="info-value mb-2" id="modal-role">N/A</p>
+        
+        <p class="info-label">Contact</p>
+        <p class="info-value mb-4" id="modal-contact" style="font-size: 0.9rem; color: var(--text-secondary);">N/A</p>
+
+        <div class="form-section-label">Security & Recovery</div>
+        <div class="info-card" style="margin-bottom: 0;">
+          <p class="info-label">Current Password</p>
+          <p class="info-value mb-2" style="font-size: 0.85rem; color: var(--text-secondary); opacity: 0.8;">
+            <i class="fa-solid fa-lock"></i> Encrypted / Not Retrievable
+          </p>
+          
+          <p class="info-label">2FA Question</p>
+          <p class="info-value mb-2" id="modal-tfa-q" style="font-size: 0.9rem;">N/A</p>
+          
+          <p class="info-label">2FA Answer</p>
+          <div class="password-field-container">
+            <input type="password" id="modal-tfa-a" readonly style="background: transparent; border: none; padding: 0; color: #fff; font-size: 0.9rem; width: 100%;">
+            <i class="fa-solid fa-eye password-toggle" data-target="modal-tfa-a"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
