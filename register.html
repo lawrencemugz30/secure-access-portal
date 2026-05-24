@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
-<body>
+<body class="auth-loading">
   <nav>
     <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
     
@@ -104,6 +104,12 @@
               <div class="strength-text">
                 <span id="strength-label">Too short</span>
               </div>
+              <ul class="password-requirements" id="register-password-requirements">
+                <li class="requirement req-length"><i class="fa-solid fa-circle-xmark"></i> At least 8 characters</li>
+                <li class="requirement req-upper"><i class="fa-solid fa-circle-xmark"></i> One uppercase letter</li>
+                <li class="requirement req-lower"><i class="fa-solid fa-circle-xmark"></i> One lowercase letter</li>
+                <li class="requirement req-number"><i class="fa-solid fa-circle-xmark"></i> One number</li>
+              </ul>
             </div>
 
             <div class="form-group">

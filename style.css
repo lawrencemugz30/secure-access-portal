@@ -33,6 +33,9 @@ body.light-theme {
   padding: 0;
   box-sizing: border-box;
   font-family: 'Inter', sans-serif;
+}
+
+body, nav, .glass-card, .glass-card-inner, input, select, table, th, td, a, .badge, .btn, .info-card, .captcha-question, .modal-content, .filter-tab, .requirement {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -1115,4 +1118,94 @@ body.light-theme .mobile-menu-btn {
   .chart-container {
     height: 180px;
   }
+}
+
+/* Custom Added Enhancements */
+body.auth-loading {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease;
+}
+
+/* Password Requirements Checklist */
+.password-requirements {
+  list-style: none;
+  margin-top: 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+.requirement {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  transition: color 0.3s ease;
+}
+.requirement i {
+  font-size: 0.85rem;
+  transition: transform 0.3s ease;
+}
+.requirement.valid {
+  color: var(--success-color);
+}
+.requirement.valid i {
+  color: var(--success-color);
+  transform: scale(1.1);
+}
+.requirement.invalid {
+  color: var(--danger-color);
+}
+.requirement.invalid i {
+  color: var(--danger-color);
+}
+
+/* Admin Logs Filtering Navigation */
+.log-filter-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+.filter-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.filter-tab:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+.filter-tab.active {
+  color: #fff !important;
+  background: var(--primary-color);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+body.light-theme .filter-tab.active {
+  color: #fff !important;
+  background: var(--primary-color);
+}
+
+/* Search Highlight */
+.search-highlight {
+  background-color: rgba(245, 158, 11, 0.3);
+  color: #fff;
+  border-radius: 2px;
+  padding: 0 2px;
+  font-weight: 600;
+}
+body.light-theme .search-highlight {
+  background-color: rgba(245, 158, 11, 0.4);
+  color: #000;
 }

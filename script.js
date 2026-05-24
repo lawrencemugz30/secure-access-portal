@@ -20,6 +20,7 @@ let profilePendingUpdate = null; // Pending profile data during Gmail verificati
 let adminCachedUsers = [];      // Cache of all users for filtering
 let adminCachedLogs = [];       // Cache of all logs for filtering
 let currentTheme = localStorage.getItem('vAppTheme') || 'dark'; // Theme state
+let currentLogFilter = 'all';   // Active log tab filter
 
 // ============================================================
 // 1. INITIALIZATION & ROUTE PROTECTION
@@ -150,6 +151,9 @@ async function init() {
   // Initialize all password toggles globally
   initPasswordToggles();
   applySavedTheme();
+
+  // Hide loading spinner and reveal body
+  document.body.classList.remove('auth-loading');
 }
 
 function initPasswordToggles() {
@@ -198,22 +202,93 @@ function updateThemeIcon() {
   }
 }
 
-function handleAdminSearch(query) {
-  const q = query.toLowerCase().trim();
+// Helper for highlighting query match text in tables
+function highlightText(text, query) {
+  if (!text) return '';
+  const textStr = text.toString();
+  if (!query) return textStr;
+  const escapedQuery = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+  const regex = new RegExp(`(${escapedQuery})`, 'gi');
+  return textStr.replace(regex, '<mark class="search-highlight">$1</mark>');
+}
+
+// Log Filter Tab state controller
+window.setLogFilter = function(filter) {
+  currentLogFilter = filter;
   
-  // Filter Users & Admins
-  const filteredUsers = adminCachedUsers.filter(u => 
-    u.username.toLowerCase().includes(q) || 
-    u.role.toLowerCase().includes(q)
-  );
+  const tabs = document.querySelectorAll('#log-filter-tabs .filter-tab');
+  tabs.forEach(tab => {
+    const onclickAttr = tab.getAttribute('onclick') || '';
+    if (onclickAttr.includes(`'${filter}'`)) {
+      tab.classList.add('active');
+    } else {
+      tab.classList.remove('active');
+    }
+  });
 
-  // Filter Logs
-  const filteredLogs = adminCachedLogs.filter(l => 
-    l.username.toLowerCase().includes(q) || 
-    l.status.toLowerCase().includes(q)
-  );
+  const searchEl = document.getElementById('admin-search');
+  handleAdminSearch(searchEl ? searchEl.value : '');
+};
 
-  renderAdminTables(filteredUsers, filteredLogs);
+// Password Strength Checklist Helper
+function updatePasswordChecklist(password, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const lengthReq = container.querySelector('.req-length');
+  const upperReq = container.querySelector('.req-upper');
+  const lowerReq = container.querySelector('.req-lower');
+  const numberReq = container.querySelector('.req-number');
+
+  const lengthValid = password.length >= 8;
+  const upperValid = /[A-Z]/.test(password);
+  const lowerValid = /[a-z]/.test(password);
+  const numberValid = /[0-9]/.test(password);
+
+  const toggleReq = (el, isValid) => {
+    if (!el) return;
+    const icon = el.querySelector('i');
+    if (isValid) {
+      el.classList.add('valid');
+      el.classList.remove('invalid');
+      if (icon) icon.className = 'fa-solid fa-circle-check';
+    } else {
+      el.classList.remove('valid');
+      if (password.length > 0) {
+        el.classList.add('invalid');
+      } else {
+        el.classList.remove('invalid');
+      }
+      if (icon) icon.className = 'fa-solid fa-circle-xmark';
+    }
+  };
+
+  toggleReq(lengthReq, lengthValid);
+  toggleReq(upperReq, upperValid);
+  toggleReq(lowerReq, lowerValid);
+  toggleReq(numberReq, numberValid);
+}
+
+let searchDebounceTimeout = null;
+function handleAdminSearch(query) {
+  clearTimeout(searchDebounceTimeout);
+  searchDebounceTimeout = setTimeout(() => {
+    const q = query.toLowerCase().trim();
+    
+    // Filter Users & Admins
+    const filteredUsers = adminCachedUsers.filter(u => 
+      u.username.toLowerCase().includes(q) || 
+      u.role.toLowerCase().includes(q)
+    );
+
+    // Filter Logs
+    const filteredLogs = adminCachedLogs.filter(l => 
+      l.username.toLowerCase().includes(q) || 
+      l.status.toLowerCase().includes(q)
+    );
+
+    renderAdminTables(filteredUsers, filteredLogs);
+  }, 150);
 }
 
 function toggleMobileMenu() {
@@ -636,14 +711,21 @@ function renderAdminTables(users, logs) {
   if (aTbody) aTbody.innerHTML = '';
   if (uTbody) uTbody.innerHTML = '';
 
+  const searchInput = document.getElementById('admin-search');
+  const query = searchInput ? searchInput.value.trim() : '';
+
   // Populate Tables
   (users || []).forEach(u => {
     const badge = u.role === 'admin' ? 'badge-admin' : 'badge-user';
     const roleClass = u.role === 'admin' ? 'log-link-admin' : 'log-link-user';
+    
+    const displayUsername = highlightText(u.username, query);
+    const displayRole = highlightText(u.role.toUpperCase(), query);
+
     const rowHTML = `
       <tr>
-        <td><a href="javascript:void(0)" onclick="viewUserProfile('${u.username}')" class="${roleClass}">${u.username}</a></td>
-        <td><span class="badge ${badge}">${u.role.toUpperCase()}</span></td>
+        <td><a href="javascript:void(0)" onclick="viewUserProfile('${u.username}')" class="${roleClass}">${displayUsername}</a></td>
+        <td><span class="badge ${badge}">${displayRole}</span></td>
         <td>
           <button class="btn btn-danger-outline" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="deleteUser('${u.id}')">Delete</button>
         </td>
@@ -664,8 +746,29 @@ function renderAdminTables(users, logs) {
     uTbody.innerHTML = '<tr><td colspan="3" class="text-center">No standard users found.</td></tr>';
   }
 
+  // Filter logs by currentLogFilter tab
+  let logsFilteredByTab = logs || [];
+  if (currentLogFilter === 'success') {
+    logsFilteredByTab = logsFilteredByTab.filter(l => 
+      l.status.toLowerCase().includes('success') || 
+      l.status.toLowerCase().includes('register') || 
+      l.status.toLowerCase().includes('verify') || 
+      l.status.toLowerCase().includes('update')
+    );
+  } else if (currentLogFilter === 'failed') {
+    logsFilteredByTab = logsFilteredByTab.filter(l => 
+      l.status.toLowerCase().includes('failed')
+    );
+  } else if (currentLogFilter === 'otp') {
+    logsFilteredByTab = logsFilteredByTab.filter(l => 
+      l.status.toLowerCase().includes('otp') || 
+      l.status.toLowerCase().includes('recovery') || 
+      l.status.toLowerCase().includes('reset')
+    );
+  }
+
   // Populate Logs
-  const safeLogs = logs || [];
+  const safeLogs = logsFilteredByTab;
   if (lTbody) {
     lTbody.innerHTML = '';
     if (safeLogs.length === 0) {
@@ -680,11 +783,14 @@ function renderAdminTables(users, logs) {
         const roleClass = logUser && logUser.role === 'admin' ? 'log-link-admin' : 'log-link-user';
         const timeStr = new Date(l.created_at).toLocaleString();
 
+        const displayLogUser = highlightText(l.username, query);
+        const displayLogStatus = highlightText(l.status, query);
+
         lTbody.innerHTML += `
           <tr>
             <td style="font-size:0.85rem; color:var(--text-secondary);">${timeStr}</td>
-            <td><a href="javascript:void(0)" onclick="viewUserProfile('${l.username}')" class="${roleClass}">${l.username}</a></td>
-            <td><span class="badge ${badge}">${l.status}</span></td>
+            <td><a href="javascript:void(0)" onclick="viewUserProfile('${l.username}')" class="${roleClass}">${displayLogUser}</a></td>
+            <td><span class="badge ${badge}">${displayLogStatus}</span></td>
           </tr>
         `;
       });
@@ -1005,6 +1111,8 @@ function setupRegisterEvents() {
           label.textContent = 'Strong';
           label.style.color = 'var(--success-color)';
         }
+
+        updatePasswordChecklist(val, 'register-password-requirements');
       });
     }
   }
@@ -1251,6 +1359,46 @@ async function setupProfileEvents() {
       };
       pInput.addEventListener('input', checkMatch);
       cInput.addEventListener('input', checkMatch);
+    }
+
+    // Add Password Strength checking and requirements list toggle
+    const meter = document.getElementById('strength-bar');
+    const label = document.getElementById('strength-label');
+    if (pInput && meter && label) {
+      pInput.addEventListener('input', function() {
+        const val = this.value;
+        let score = 0;
+        if (val.length >= 8) score += 25;
+        if (/[A-Z]/.test(val)) score += 25;
+        if (/[a-z]/.test(val)) score += 25;
+        if (/[0-9]/.test(val)) score += 25;
+
+        meter.style.width = score + '%';
+
+        if (score === 0) {
+          meter.style.background = 'transparent';
+          label.textContent = 'Too short';
+          label.style.color = 'var(--text-secondary)';
+        } else if (score <= 25) {
+          meter.style.background = 'var(--danger-color)';
+          label.textContent = 'Weak';
+          label.style.color = 'var(--danger-color)';
+        } else if (score <= 50) {
+          meter.style.background = 'var(--warning-color)';
+          label.textContent = 'Fair';
+          label.style.color = 'var(--warning-color)';
+        } else if (score <= 75) {
+          meter.style.background = '#3b82f6';
+          label.textContent = 'Good';
+          label.style.color = '#3b82f6';
+        } else {
+          meter.style.background = 'var(--success-color)';
+          label.textContent = 'Strong';
+          label.style.color = 'var(--success-color)';
+        }
+
+        updatePasswordChecklist(val, 'profile-password-requirements');
+      });
     }
   }
 }
