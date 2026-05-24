@@ -122,6 +122,26 @@
               <input type="password" id="new-password-input" placeholder="At least 8 characters" required>
               <i class="fa-solid fa-eye password-toggle" data-target="new-password-input"></i>
             </div>
+            <div class="strength-meter-container">
+              <div class="strength-meter-fill" id="recovery-strength-bar"></div>
+            </div>
+            <div class="strength-text">
+              <span id="recovery-strength-label">Too short</span>
+            </div>
+            <ul class="password-requirements" id="recovery-password-requirements">
+              <li class="requirement req-length"><i class="fa-solid fa-circle-xmark"></i> At least 8 characters</li>
+              <li class="requirement req-upper"><i class="fa-solid fa-circle-xmark"></i> One uppercase letter</li>
+              <li class="requirement req-lower"><i class="fa-solid fa-circle-xmark"></i> One lowercase letter</li>
+              <li class="requirement req-number"><i class="fa-solid fa-circle-xmark"></i> One number</li>
+            </ul>
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <div class="password-field-container">
+              <input type="password" id="recovery-confirm-password" placeholder="Re-enter your new password" required>
+              <i class="fa-solid fa-eye password-toggle" data-target="recovery-confirm-password"></i>
+            </div>
+            <div id="recovery-match-msg" class="match-text"></div>
           </div>
           <button type="submit" class="btn">Reset Password</button>
         </form>

@@ -392,6 +392,74 @@ function setupLoginEvents() {
 
   const recStep3 = document.getElementById('recovery-step-3');
   if (recStep3) recStep3.addEventListener('submit', handleRecoveryStep3Final);
+
+  // Recovery Password Strength & Match Listeners
+  const recoveryPassInput = document.getElementById('new-password-input');
+  const recoveryMeter = document.getElementById('recovery-strength-bar');
+  const recoveryLabel = document.getElementById('recovery-strength-label');
+  const recoveryConfirmInput = document.getElementById('recovery-confirm-password');
+  const recoveryMatchMsg = document.getElementById('recovery-match-msg');
+
+  if (recoveryPassInput && recoveryMeter && recoveryLabel) {
+    recoveryPassInput.addEventListener('input', function() {
+      const val = this.value;
+      let score = 0;
+      if (val.length >= 8) score += 25;
+      if (/[A-Z]/.test(val)) score += 25;
+      if (/[a-z]/.test(val)) score += 25;
+      if (/[0-9]/.test(val)) score += 25;
+
+      recoveryMeter.style.width = score + '%';
+
+      if (score === 0) {
+        recoveryMeter.style.background = 'transparent';
+        recoveryLabel.textContent = 'Too short';
+        recoveryLabel.style.color = 'var(--text-secondary)';
+      } else if (score <= 25) {
+        recoveryMeter.style.background = 'var(--danger-color)';
+        recoveryLabel.textContent = 'Weak';
+        recoveryLabel.style.color = 'var(--danger-color)';
+      } else if (score <= 50) {
+        recoveryMeter.style.background = 'var(--warning-color)';
+        recoveryLabel.textContent = 'Fair';
+        recoveryLabel.style.color = 'var(--warning-color)';
+      } else if (score <= 75) {
+        recoveryMeter.style.background = '#3b82f6';
+        recoveryLabel.textContent = 'Good';
+        recoveryLabel.style.color = '#3b82f6';
+      } else {
+        recoveryMeter.style.background = 'var(--success-color)';
+        recoveryLabel.textContent = 'Strong';
+        recoveryLabel.style.color = 'var(--success-color)';
+      }
+
+      updatePasswordChecklist(val, 'recovery-password-requirements');
+
+      // Also re-check match if confirm has value
+      if (recoveryConfirmInput && recoveryConfirmInput.value) {
+        checkRecoveryMatch();
+      }
+    });
+  }
+
+  function checkRecoveryMatch() {
+    if (!recoveryConfirmInput || !recoveryMatchMsg) return;
+    if (!recoveryConfirmInput.value) {
+      recoveryMatchMsg.textContent = '';
+      return;
+    }
+    if (recoveryPassInput.value === recoveryConfirmInput.value) {
+      recoveryMatchMsg.textContent = 'Passwords match';
+      recoveryMatchMsg.className = 'match-text match-success';
+    } else {
+      recoveryMatchMsg.textContent = 'Passwords do not match';
+      recoveryMatchMsg.className = 'match-text match-error';
+    }
+  }
+
+  if (recoveryConfirmInput) {
+    recoveryConfirmInput.addEventListener('input', checkRecoveryMatch);
+  }
 }
 
 function checkLockoutState() {
@@ -650,9 +718,14 @@ function handleRecoveryStep2Verify(e) {
 async function handleRecoveryStep3Final(e) {
   e.preventDefault();
   const newPass = document.getElementById('new-password-input').value;
+  const confirmPass = document.getElementById('recovery-confirm-password').value;
 
   if (!validatePasswordStrength(newPass)) {
     return showAlert('Password must be at least 8 chars, contain 1 UPPER, 1 lower, and 1 number.', 'error');
+  }
+
+  if (newPass !== confirmPass) {
+    return showAlert('Passwords do not match. Please confirm your new password.', 'error');
   }
 
   // Reset password via Supabase RPC
