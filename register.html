@@ -15,7 +15,7 @@
   <nav>
     <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
     
-    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false">
       <i class="fa-solid fa-bars"></i>
     </button>
 
@@ -41,6 +41,11 @@
           <i class="fa-solid fa-moon"></i> Theme
         </div>
       </div>
+
+      <!-- Desktop View Theme Toggle (Hidden on Mobile) -->
+      <div class="theme-toggle desktop-only" onclick="toggleTheme()" title="Toggle Dark/Light Mode" style="margin-left: 0.5rem;">
+        <i class="fa-solid fa-moon"></i>
+      </div>
     </div>
   </nav>
 
@@ -52,7 +57,7 @@
       <div id="alert-container"></div>
 
       <form id="register-form">
-        <div class="admin-grid">
+        <div class="two-col-grid">
           <!-- Profile Details block -->
           <div>
             <h3 class="section-title" style="font-size:1rem;">Profile Details</h3>
@@ -80,6 +85,7 @@
             <div class="form-group">
               <label for="reg-gmail">Gmail Address</label>
               <input type="email" id="reg-gmail" autocomplete="off" placeholder="example@gmail.com">
+              <div id="reg-gmail-status" class="match-text"></div>
             </div>
           </div>
           
@@ -149,7 +155,7 @@
         <i class="fa-solid fa-envelope-circle-check mb-2" style="font-size: 3rem; color: var(--primary-color);"></i>
         <h3 class="mb-1">Verify Your Email</h3>
         <p class="mb-4" style="color: var(--text-secondary); font-size: 0.9rem;">
-          We've sent a 4-digit code to <strong id="verify-email-display" style="color:#fff;"></strong>. Enter it below to complete your registration.
+          We've sent a 4-digit code to <strong id="verify-email-display" style="color: var(--text-primary);"></strong>. Enter it below to complete your registration.
         </p>
 
         <div class="form-group text-left">
@@ -157,7 +163,7 @@
         </div>
 
         <button type="submit" class="btn mb-2">Verify & Complete</button>
-        <button type="button" class="btn-outline" onclick="cancelRegistration()" style="width: 100%; border:none;">Wrong Email? Start Over</button>
+        <button type="button" class="btn btn-outline" onclick="cancelRegistration()">Wrong Email? Start Over</button>
       </form>
     </div>
   </div>

@@ -15,7 +15,7 @@
   <nav>
     <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
     
-    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false">
       <i class="fa-solid fa-bars"></i>
     </button>
 
@@ -33,8 +33,6 @@
       <div class="mobile-nav-items">
         <a href="admin.html" class="active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
         <a href="profile.html"><i class="fa-solid fa-user-circle"></i> Edit Profile</a>
-        <div class="nav-divider"></div> <!-- Desktop only divider -->
-        <a href="index.html" class="desktop-only"><i class="fa-solid fa-house"></i> Home</a>
       </div>
 
       <div class="mobile-nav-footer">
@@ -55,7 +53,7 @@
   </nav>
 
   <div class="container" style="align-items: flex-start;">
-    <div class="glass-card large">
+    <div class="glass-card large admin-wide">
       <div class="flex-between mb-4">
         <h2 style="display: flex; align-items: center; gap: 1rem;">
           <img src="#" id="user-display-avatar" class="dashboard-avatar d-none" alt="Avatar">
@@ -65,6 +63,38 @@
       </div>
       
       <div id="alert-container"></div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-indigo"><i class="fa-solid fa-users"></i></div>
+          <div>
+            <div class="kpi-value" id="kpi-total-users">0</div>
+            <div class="kpi-label">Standard Users</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-purple"><i class="fa-solid fa-user-shield"></i></div>
+          <div>
+            <div class="kpi-value" id="kpi-total-admins">0</div>
+            <div class="kpi-label">Administrators</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-green"><i class="fa-solid fa-circle-check"></i></div>
+          <div>
+            <div class="kpi-value" id="kpi-success-logins">0</div>
+            <div class="kpi-label">Successful Logins</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div>
+            <div class="kpi-value" id="kpi-failed-attempts">0</div>
+            <div class="kpi-label">Failed Attempts</div>
+          </div>
+        </div>
+      </div>
 
       <div class="admin-grid">
         <!-- Add User Panel -->
@@ -134,7 +164,7 @@
 
           <!-- Administrators List -->
           <div>
-            <h3 class="section-title"><i class="fa-solid fa-user-shield text-admin"></i> Administrators</h3>
+            <h3 class="section-title"><i class="fa-solid fa-user-shield text-admin"></i> Administrators <span class="count-pill" id="admins-count">0</span></h3>
             <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
               <table id="admins-table">
                 <thead>
@@ -153,7 +183,7 @@
 
           <!-- Users List -->
           <div>
-            <h3 class="section-title"><i class="fa-solid fa-user text-primary"></i> Standard Users</h3>
+            <h3 class="section-title"><i class="fa-solid fa-user text-primary"></i> Standard Users <span class="count-pill" id="users-count">0</span></h3>
             <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
               <table id="users-table">
                 <thead>
@@ -215,17 +245,17 @@
   <!-- User Profile Modal -->
   <div class="modal-overlay" id="user-profile-modal">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeUserProfile()" style="position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(255,255,255,0.05); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: none; color: #fff; cursor: pointer; transition: all 0.3s ease; z-index: 10;">
+      <button class="modal-close" onclick="closeUserProfile()" style="position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(128,128,128,0.15); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: none; color: var(--text-primary); cursor: pointer; transition: all 0.3s ease; z-index: 10;">
         <i class="fa-solid fa-xmark"></i>
       </button>
 
       <div class="modal-header" style="display: flex; align-items: center; gap: 1.5rem; text-align: left; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem; margin-bottom: 1.25rem;">
         <div class="modal-avatar-container" style="margin: 0; width: 65px; height: 65px; flex-shrink: 0; border: 2px solid var(--primary-color);">
-          <img id="modal-avatar" src="https://via.placeholder.com/150" alt="User Avatar">
+          <img id="modal-avatar" src="pic/claire.jpg" alt="User Avatar">
         </div>
         <div style="flex: 1;">
           <h3 style="font-size: 1.2rem; font-weight: 700; margin: 0; line-height: 1.2;"><span id="modal-username">Username</span></h3>
-          <p id="modal-fullname" style="font-size: 0.95rem; color: #fff; margin-top: 2px; font-weight: 500;">Loading Name...</p>
+          <p id="modal-fullname" style="font-size: 0.95rem; color: var(--text-primary); margin-top: 2px; font-weight: 500;">Loading Name...</p>
         </div>
       </div>
       
@@ -248,7 +278,7 @@
           
           <p class="info-label">2FA Answer</p>
           <div class="password-field-container">
-            <input type="password" id="modal-tfa-a" readonly style="background: transparent; border: none; padding: 0; color: #fff; font-size: 0.9rem; width: 100%;">
+            <input type="password" id="modal-tfa-a" readonly style="background: transparent; border: none; padding: 0 2.25rem 0 0; color: var(--text-primary); font-size: 0.9rem; width: 100%;">
             <i class="fa-solid fa-eye password-toggle" data-target="modal-tfa-a"></i>
           </div>
         </div>

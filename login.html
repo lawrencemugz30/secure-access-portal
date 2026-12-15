@@ -15,7 +15,7 @@
   <nav>
     <a href="index.html" class="logo"><i class="fa-solid fa-shield-halved"></i> SecureAccess</a>
     
-    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false">
       <i class="fa-solid fa-bars"></i>
     </button>
 
@@ -41,6 +41,11 @@
           <i class="fa-solid fa-moon"></i> Theme
         </div>
       </div>
+
+      <!-- Desktop View Theme Toggle (Hidden on Mobile) -->
+      <div class="theme-toggle desktop-only" onclick="toggleTheme()" title="Toggle Dark/Light Mode" style="margin-left: 0.5rem;">
+        <i class="fa-solid fa-moon"></i>
+      </div>
     </div>
   </nav>
 
@@ -61,16 +66,23 @@
         <div class="form-group">
           <label for="password">Password</label>
           <div class="password-field-container">
-            <input type="password" id="password" autocomplete="new-password" placeholder="Enter password (min 8 chars)">
+            <input type="password" id="password" autocomplete="new-password" placeholder="Enter your password">
             <i class="fa-solid fa-eye password-toggle" data-target="password"></i>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Security Check</label>
+          <label for="captcha-input">Security Check</label>
           <div class="captcha-box">
-            <div id="captcha-display" class="captcha-question">...</div>
-            <input type="number" id="captcha-input" class="captcha-input" placeholder="Result?" autocomplete="off">
+            <div class="captcha-preview">
+              <div class="captcha-image-wrap">
+                <img id="captcha-image" src="pic/captcha/captcha-1.png" alt="Security Check CAPTCHA" class="captcha-image">
+              </div>
+              <button type="button" class="captcha-refresh-btn" onclick="generateCaptcha()" title="New CAPTCHA" aria-label="Refresh CAPTCHA">
+                <i class="fa-solid fa-rotate-right"></i>
+              </button>
+            </div>
+            <input type="text" id="captcha-input" class="captcha-input" placeholder="Enter code" maxlength="5" autocomplete="off" autocapitalize="characters">
           </div>
         </div>
 
